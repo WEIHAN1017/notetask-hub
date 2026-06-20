@@ -1,37 +1,41 @@
 services:
-  # db 是服務名稱，之後後端在 Docker 裡可以用 db 當資料庫主機名稱
+  # PostgreSQL 資料庫服務
   db:
-    # 使用 PostgreSQL 官方 Docker image
     image: postgres:16
-
-    # container 名稱，方便 docker ps 時辨識
     container_name: notetask_db
-
-    # 若 container 異常停止，Docker 會自動重啟
     restart: always
-
-    # PostgreSQL 初始化設定
     environment:
-      # 建立 PostgreSQL 使用者
       POSTGRES_USER: notetask_user
-
-      # 建立 PostgreSQL 使用者密碼
       POSTGRES_PASSWORD: notetask_password
-
-      # 建立預設資料庫
       POSTGRES_DB: notetask_db
-
-    # port 對應
-    # 左邊 5432 是 Ubuntu VM 的 port
-    # 右邊 5432 是 container 裡 PostgreSQL 的 port
     ports:
       - "5432:5432"
-
-    # volume 用來保存資料庫資料
-    # 不然 container 刪掉，資料也會不見
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-# 宣告 named volume
+  # FastAPI 後端服務
+  backend:
+    build: ./backend
+    container_name: notetask_backend
+    restart: always
+    depends_on:
+      - db
+    environment:
+      # 注意這裡主機名稱不是 localhost，而是 db
+      # 因為 backend 和 db 都在 Docker Compose 網路裡
+      DATABASE_URL: postgresql://notetask_user:notetask_password@db:5432/notetask_db
+    ports:
+      - "8000:8000"
+
+  # React 前端服務
+  frontend:
+    build: ./frontend
+    container_name: notetask_frontend
+    restart: always
+    depends_on:
+      - backend
+    ports:
+      - "5173:5173"
+
 volumes:
   postgres_data:
