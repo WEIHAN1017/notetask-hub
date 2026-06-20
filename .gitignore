@@ -1,0 +1,21 @@
+# Python 虛擬環境
+.venv/
+
+# Python 快取
+__pycache__/
+*.pyc
+
+# Node.js 套件
+node_modules/
+
+# 前端 build 結果
+dist/
+
+# 環境變數
+.env
+
+# VS Code 個人設定
+.vscode/
+
+# Docker log
+*.log
